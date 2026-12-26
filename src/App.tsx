@@ -7,7 +7,7 @@ import { Sidebar } from './components/Sidebar';
 import { LocationCard } from './components/LocationCard';
 import { MapLegend } from './components/MapLegend';
 import { ValidationModal } from './components/ValidationModal';
-import { initAuth, signOutUser, AuthUserProfile } from './services/auth';
+import { initAuth, signOutUser, isEmailAuthorized, AuthUserProfile } from './services/auth';
 import { LoginScreen } from './components/LoginScreen';
 import { RestrictedAccessScreen } from './components/RestrictedAccessScreen';
 import { BrandLogo } from './assets/brandLogos';
@@ -141,6 +141,12 @@ export default function App() {
 
   // 3. Authenticated but Unauthorized -> Show Restricted Access Screen
   if (!currentUser.isAuthorized) {
+    if (isEmailAuthorized(currentUser.email)) {
+      // Automatically correct status if email meets ACL authorization
+      setCurrentUser({ ...currentUser, isAuthorized: true });
+      return null;
+    }
+
     return (
       <RestrictedAccessScreen
         user={currentUser}

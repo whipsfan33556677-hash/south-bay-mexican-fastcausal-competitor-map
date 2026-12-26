@@ -52,7 +52,7 @@ export const RestrictedAccessScreen: React.FC<RestrictedAccessScreenProps> = ({
           Restricted Access
         </h1>
         <p className="text-slate-300 text-sm leading-relaxed mb-6 max-w-md">
-          Your Google account is not on the authorized Access Control List (ACL) for the confidential South Bay QDOBA Competitive Landscape map.
+          Your account is not on the authorized Access Control List (ACL) for the confidential South Bay QDOBA Competitive Landscape map.
         </p>
 
         {/* User Identity Pill */}
@@ -93,8 +93,6 @@ export const RestrictedAccessScreen: React.FC<RestrictedAccessScreenProps> = ({
           </div>
           <ul className="list-disc list-inside space-y-1 text-[11px] text-slate-400 pl-1 font-mono">
             <li>loganreese110216@gmail.com</li>
-            <li>reese.dawn@gmail.com</li>
-            <li>marcusreese10@gmail.com</li>
             <li>Any corporate email ending in @qdoba.com</li>
             <li>Verified franchise partner &amp; strategy stakeholders</li>
           </ul>

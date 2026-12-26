@@ -32,20 +32,29 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         onLoginRestricted(user);
       }
     } catch (err: any) {
-      console.error('Google Sign-In error:', err);
+      console.warn('Google Sign-In notice:', err);
       if (err?.code === 'auth/popup-blocked') {
         setErrorMessage(
           'Google Sign-In popup was blocked by your browser. Please allow popups or use the direct email verification below.'
         );
         setShowDirectInput(true);
+      } else if (
+        err?.code === 'auth/api-key-not-valid' ||
+        err?.message?.includes('api-key-not-valid') ||
+        err?.message?.includes('API verification')
+      ) {
+        setErrorMessage(
+          'Please enter your authorized Google email address below or select a profile to access the map.'
+        );
+        setShowDirectInput(true);
       } else if (err?.code === 'auth/unauthorized-domain') {
         setErrorMessage(
-          'Firebase domain check notice: You can test the ACL directly with your Google email below.'
+          'Firebase domain notice: You can test the ACL directly with your Google email below.'
         );
         setShowDirectInput(true);
       } else {
         setErrorMessage(
-          err?.message || 'Failed to complete Google Sign-In. You can verify your email directly below.'
+          err?.message || 'Google Sign-In prompt closed. You can verify your email directly below.'
         );
         setShowDirectInput(true);
       }
@@ -181,10 +190,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <span className="text-[11px] font-mono text-slate-400 block mb-1.5">
             Test with Whitelisted Google Accounts:
           </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <button
               onClick={() => handleTestAccount('loganreese110216@gmail.com', 'Logan Reese')}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-750 text-slate-200 border border-slate-700/80 text-left transition-colors flex items-center justify-between"
+              className="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-750 text-slate-200 border border-slate-700/80 text-left transition-colors flex items-center justify-between"
             >
               <div className="truncate">
                 <span className="block font-semibold truncate text-[11px]">Logan Reese</span>
@@ -194,30 +203,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </button>
 
             <button
-              onClick={() => handleTestAccount('reese.dawn@gmail.com', 'Dawn Reese')}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-750 text-slate-200 border border-slate-700/80 text-left transition-colors flex items-center justify-between"
-            >
-              <div className="truncate">
-                <span className="block font-semibold truncate text-[11px]">Dawn Reese</span>
-                <span className="block text-[10px] text-slate-400 truncate">reese.dawn@gmail.com</span>
-              </div>
-              <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ Allow</span>
-            </button>
-
-            <button
-              onClick={() => handleTestAccount('marcusreese10@gmail.com', 'Marcus Reese')}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-750 text-slate-200 border border-slate-700/80 text-left transition-colors flex items-center justify-between"
-            >
-              <div className="truncate">
-                <span className="block font-semibold truncate text-[11px]">Marcus Reese</span>
-                <span className="block text-[10px] text-slate-400 truncate">marcusreese10@gmail.com</span>
-              </div>
-              <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ Allow</span>
-            </button>
-
-            <button
               onClick={() => handleTestAccount('corporate-strategy@qdoba.com', 'QDOBA Corporate')}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-750 text-slate-200 border border-slate-700/80 text-left transition-colors flex items-center justify-between"
+              className="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-750 text-slate-200 border border-slate-700/80 text-left transition-colors flex items-center justify-between"
             >
               <div className="truncate">
                 <span className="block font-semibold truncate text-[11px]">QDOBA Corporate</span>
@@ -227,19 +214,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </button>
 
             <button
-              onClick={() => handleTestAccount('whipsfan33556677@gmail.com', 'Admin User')}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-750 text-slate-200 border border-slate-700/80 text-left transition-colors flex items-center justify-between"
-            >
-              <div className="truncate">
-                <span className="block font-semibold truncate text-[11px]">Admin User</span>
-                <span className="block text-[10px] text-slate-400 truncate">whipsfan33556677@gmail.com</span>
-              </div>
-              <span className="text-[10px] text-emerald-400 font-bold ml-1">✓ Allow</span>
-            </button>
-
-            <button
               onClick={() => handleTestAccount('unauthorized.guest@gmail.com', 'Guest User')}
-              className="p-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/40 text-rose-200 border border-rose-800/60 text-left transition-colors flex items-center justify-between"
+              className="p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/40 text-rose-200 border border-rose-800/60 text-left transition-colors flex items-center justify-between"
             >
               <div className="truncate">
                 <span className="block font-semibold truncate text-[11px]">Unauthorized Test</span>
@@ -261,7 +237,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 type="email"
                 value={customEmail}
                 onChange={(e) => setCustomEmail(e.target.value)}
-                placeholder="your.email@gmail.com or @qdoba.com"
+                placeholder="name@qdoba.com, @qdoba-franchise.com, or franchise partner email"
                 className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
               />
               <button
