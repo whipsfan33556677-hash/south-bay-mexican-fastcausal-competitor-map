@@ -1,3 +1,4 @@
+// Main application entry component for the South Bay Fast-Casual Competitor Map.
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { COMPETITOR_LOCATIONS } from './data/competitors';
 import { CompetitorLocation, CategoryName, MapState } from './types/competitor';
