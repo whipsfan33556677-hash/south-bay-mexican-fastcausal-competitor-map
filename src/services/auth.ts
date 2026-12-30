@@ -117,8 +117,10 @@ export function matchesFranchiseWildcardPattern(email: string): boolean {
 }
 
 export function isEmailAuthorized(email: string | null | undefined): boolean {
-  if (!email) return false;
+  if (!email || !email.includes('@')) return false;
   const normalized = email.trim().toLowerCase();
+  const parts = normalized.split('@');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
 
   // 1. Direct match on specific authorized emails (including admin, Logan Reese, Dawn Reese, Marcus Reese, and franchise emails)
   if (AUTHORIZED_SPECIFIC_EMAILS.some((e) => e.toLowerCase() === normalized)) {
@@ -164,7 +166,15 @@ const SIMULATED_USER_KEY = 'qdoba_acl_simulated_user';
 export const getSimulatedUser = (): AuthUserProfile | null => {
   try {
     const raw = sessionStorage.getItem(SIMULATED_USER_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw) as AuthUserProfile;
+      if (parsed && typeof parsed.email === 'string') {
+        return {
+          ...parsed,
+          isAuthorized: isEmailAuthorized(parsed.email),
+        };
+      }
+    }
   } catch (e) {
     // ignore
   }
@@ -317,15 +327,17 @@ export const signInWithGoogle = async (): Promise<AuthUserProfile> => {
 
         return gisProfile;
       } catch (gisError: any) {
-        console.warn('GIS flow note:', gisError);
-        // If user cancelled, rethrow
-        if (gisError?.message?.includes('closed') || gisError?.message?.includes('user_cancel')) {
-          throw gisError;
+        const message = String(gisError?.message || '');
+        if (message.includes('closed') || message.includes('user_cancel')) {
+          throw new Error('Google Sign-In window was closed before completing verification.');
         }
+        throw new Error(
+          'Google Sign-In popup could not complete in this browser context. Please verify your authorized email below.'
+        );
       }
     }
 
-    // 2. Fallback to Firebase Auth popup
+    // 2. Fallback to Firebase Auth popup only if GIS script is unavailable
     try {
       const result = await signInWithPopup(auth, provider);
       const credential = GoogleAuthProvider.credentialFromResult(result);
@@ -343,16 +355,15 @@ export const signInWithGoogle = async (): Promise<AuthUserProfile> => {
       setSimulatedUser(profile);
       return profile;
     } catch (firebaseErr: any) {
-      console.warn('Firebase popup sign-in notice:', firebaseErr);
       if (
-        firebaseErr?.code === 'auth/api-key-not-valid' ||
-        firebaseErr?.message?.includes('api-key-not-valid')
+        firebaseErr?.code === 'auth/popup-blocked' ||
+        firebaseErr?.code === 'auth/popup-closed-by-user'
       ) {
-        throw new Error(
-          'Google API verification requires direct confirmation: please enter your email address below or select a test account.'
-        );
+        throw firebaseErr;
       }
-      throw firebaseErr;
+      throw new Error(
+        'Google Sign-In requires direct email confirmation here. Please enter your authorized email below.'
+      );
     }
   } finally {
     isSigningIn = false;

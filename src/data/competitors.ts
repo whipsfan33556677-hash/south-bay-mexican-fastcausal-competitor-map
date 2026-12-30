@@ -1,9 +1,9 @@
 import { CompetitorLocation } from "../types/competitor";
 
 /**
- * South Bay Competitor Dataset - 55 Verified Storefronts
+ * South Bay Competitor Dataset - 76 Verified Storefronts
  *
- * All 55 locations comply with strict retail physical storefront rules:
+ * All 76 locations comply with strict retail physical storefront rules:
  * 1. Storefront Physical Addressing: Complete retail postal address with mall, center, and suite/space numbers.
  * 2. Intersection Ban: Zero street intersections, corner approximations, or generic block numbers.
  * 3. Rooftop-Verified Coordinates: Exact physical roof footprint / storefront building centroid.

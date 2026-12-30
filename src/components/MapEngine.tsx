@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
-import { CompetitorLocation, CategoryName } from '../types/competitor';
+import { CompetitorLocation, CategoryName, MapState } from '../types/competitor';
 import { calculateClusters, SpiderfiedLocation } from '../utils/mapClustering';
 import { generateMarkerHtml, generateClusterHtml } from '../utils/markerRenderer';
 
@@ -10,19 +10,19 @@ interface MapEngineProps {
   hoveredLocationId: string | null;
   onSelectLocation: (location: CompetitorLocation | null) => void;
   onHoverLocation: (locationId: string | null) => void;
-  mapStyle: 'voyager' | 'positron' | 'satellite';
+  mapStyle: MapState['mapStyle'];
 }
 
 // Center of South Bay Mexican Fast-Casual study (El Segundo / Hawthorne / Manhattan Beach)
 const DEFAULT_CENTER: [number, number] = [33.885, -118.375];
 const DEFAULT_ZOOM = 12;
 
-// CARTO API Key for Positron and Voyager Basemaps
+// CARTO API Key for Positron, Dark Matter, and Voyager Basemaps
 const CARTO_API_KEY =
   (import.meta.env.VITE_CARTO_API_KEY as string | undefined)?.trim() ||
   'cb1_42kp_1_599f254e2a3c5a2e460b14c5';
 
-const getTileUrl = (style: 'voyager' | 'positron' | 'satellite') => {
+const getTileUrl = (style: MapState['mapStyle']) => {
   if (style === 'satellite') {
     return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   }
@@ -32,6 +32,9 @@ const getTileUrl = (style: 'voyager' | 'positron' | 'satellite') => {
     : '';
   if (style === 'positron') {
     return `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png${keyQuery}`;
+  }
+  if (style === 'dark') {
+    return `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${keyQuery}`;
   }
   return `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png${keyQuery}`;
 };

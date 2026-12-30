@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { COMPETITOR_LOCATIONS } from './data/competitors';
-import { CompetitorLocation, CategoryName } from './types/competitor';
+import { CompetitorLocation, CategoryName, MapState } from './types/competitor';
 import { MapEngine } from './components/MapEngine';
 import { SearchBar } from './components/SearchBar';
 import { Sidebar } from './components/Sidebar';
@@ -21,7 +21,7 @@ export default function App() {
   const [selectedCategories, setSelectedCategories] = useState<CategoryName[]>([]);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
-  const [mapStyle, setMapStyle] = useState<'voyager' | 'positron' | 'satellite'>('voyager');
+  const [mapStyle, setMapStyle] = useState<MapState['mapStyle']>('voyager');
 
   // Initialize Auth & ACL state listener
   useEffect(() => {
@@ -239,6 +239,16 @@ export default function App() {
               }`}
             >
               Clean Light
+            </button>
+            <button
+              onClick={() => setMapStyle('dark')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all duration-150 ${
+                mapStyle === 'dark'
+                  ? 'bg-slate-900 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              Dark
             </button>
             <button
               onClick={() => setMapStyle('satellite')}

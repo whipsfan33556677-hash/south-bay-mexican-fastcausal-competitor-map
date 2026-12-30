@@ -41,7 +41,7 @@ export const ValidationModal: React.FC<ValidationModalProps> = ({ locations }) =
                     Dataset Integrity &amp; QA Verification
                   </h3>
                   <p className="text-[11px] text-slate-500 font-mono">
-                    Audit Status: 100% Passed · 55 of 55 Records
+                    Audit Status: {result.isValid ? '100% Passed' : 'Review Required'} · {result.totalCount} of {result.totalCount} Records
                   </p>
                 </div>
               </div>
@@ -126,7 +126,7 @@ export const ValidationModal: React.FC<ValidationModalProps> = ({ locations }) =
                     <span>Plaza El Segundo Kept Distinct</span>
                   </div>
                   <p className="text-[11px] text-slate-600 mt-1">
-                    Plaza El Segundo (700 S Sepulveda Blvd) is category &quot;Plaza El Segundo Location&quot; (#FFD600) and is directly opposite HomeState at The Point.
+                    Plaza El Segundo ({plaza?.address || '2005 Park Place'}) is category &quot;Plaza El Segundo Location&quot; (#FFD600) and is directly opposite HomeState at The Point.
                   </p>
                 </div>
 

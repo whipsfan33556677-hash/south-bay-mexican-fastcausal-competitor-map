@@ -92,5 +92,5 @@ export interface MapState {
   selectedBrands: string[];
   isSidebarOpen: boolean;
   isLegendOpen: boolean;
-  mapStyle: 'voyager' | 'positron' | 'satellite';
+  mapStyle: 'voyager' | 'positron' | 'dark' | 'satellite';
 }
